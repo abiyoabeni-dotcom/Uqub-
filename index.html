@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="om"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deva Online Uqub</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0f172a;color:#f1f5f9;padding:14px 14px 90px}
+h1{font-size:20px;margin:0}h3{margin:18px 0 8px}
+.card{background:#1e293b;border-radius:14px;padding:14px;margin-top:12px;line-height:1.7}
+.top{display:flex;justify-content:space-between;align-items:center}
+button{border:0;border-radius:10px;padding:10px 14px;font-size:15px;background:#334155;color:#fff}
+.main{background:#16a34a;font-weight:700;width:100%;margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.grid button{padding:10px 0}
+.grid .sold{background:#7f1d1d;opacity:.6}.grid .pending{background:#a16207}.grid .sel{background:#16a34a}
+input,select{width:100%;padding:11px;margin-top:8px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:16px}
+.bar{height:10px;background:#334155;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:#22c55e}
+</style></head><body><div id="app">...</div>
+<script>
+const SUPABASE_URL='https://hbsgfxrpittlvmiimgqd.supabase.co';
+const SUPABASE_KEY='sb_publishable_7yZihDKB7N73_Thj4AK1bg_iLs-Zcfq';
+const T={
+om:{left:'Guyyoota hafan',price:'Gatii tikeetii',sold:'Gurgurame',p1:'1ffaa: iPhone 13 Pro Max',p2:'2ffaa: Birrii 3,000',p3:'3ffaa: Birrii 1,500',
+rule:'Carraan Amajjii 15, 2027 sa\'aatii 12:00 galgalaa baha. Kaayyoon yoo hin guunnes badhaasni ni kennama.',
+pick:'Lakkoofsa filadhu (hanga 5)',legend:'🟥 gurgurame · 🟨 mirkaneeffamaa · 🟩 kan kee',pay:'Kaffaltii',owner:'Maqaa: Debelu Dejene',
+total:'Waliigala',name:'Maqaa guutuu',phone:'Bilbila (09... / 07...)',tx:'Lakkoofsa transaction',send:'Galmeessi',
+ok:'Galmaa\'eera! Admin kaffaltii kee erga mirkaneessee booda ni mirkanaa\'a.',win:'Mo\'attoota',
+TAKEN:'Lakkoofsi kun qabameera.',LIMIT:'Lakkoofsa 5 ol filachuu hin dandeessu.',INVALID:'Odeeffannoo kee sirreessi.',CLOSED:'Galmeen cufameera.',ERR:'Rakkoon uumame. Irra deebi\'i.'},
+am:{left:'የቀሩት ቀናት',price:'የቲኬት ዋጋ',sold:'የተሸጠ',p1:'1ኛ፦ iPhone 13 Pro Max',p2:'2ኛ፦ 3,000 ብር',p3:'3ኛ፦ 1,500 ብር',
+rule:'ዕጣው ጥር 7 ቀን 2019 ዓ.ም. (January 15, 2027) ከምሽቱ 12:00 ይወጣል። ዒላማው ባይሞላም ሽልማቶቹ ይሰጣሉ።',
+pick:'ቁጥር ይምረጡ (እስከ 5)',legend:'🟥 የተሸጠ · 🟨 በማረጋገጥ ላይ · 🟩 የእርስዎ',pay:'ክፍያ',owner:'ስም፦ Debelu Dejene',
+total:'ጠቅላላ',name:'ሙሉ ስም',phone:'ስልክ (09... / 07...)',tx:'የግብይት (transaction) ቁጥር',send:'ይመዝገቡ',
+ok:'ተመዝግቧል! አስተዳዳሪው ክፍያውን ካረጋገጠ በኋላ ይጸድቃል።',win:'አሸናፊዎች',
+TAKEN:'ይህ ቁጥር ተይዟል።',LIMIT:'ከ5 በላይ ቁጥር መምረጥ አይቻልም።',INVALID:'መረጃዎን ያስተካክሉ።',CLOSED:'ምዝገባ ተዘግቷል።',ERR:'ችግር ተፈጥሯል። እንደገና ይሞክሩ።'}};
+const SL=['slide1.jpg','slide2.jpg','slide3.jpg'];let si=0;
+setInterval(()=>{si=(si+1)%SL.length;const s=document.getElementById('slide');if(s)s.src=SL[si]},3000);
+let lang='om',board,sel=new Set(),form={name:'',phone:'',method:'Telebirr',tx:''};
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY),app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+window.Telegram?.WebApp?.expand();
+
+async function load(){
+  const {data,error}=await sb.rpc('get_board');
+  if(error){app.textContent=T[lang].ERR;return}
+  board=data;render();
+}
+function render(){
+  const t=T[lang],b=board,map=new Map(b.tickets.map(x=>[x.n,x]));
+  const sold=b.tickets.filter(x=>x.s==='sold').length;
+  const ms=new Date(b.draw_at)-Date.now(),days=Math.max(0,Math.ceil(ms/864e5)),closed=ms<=0||b.winners.length;
+  let grid='';
+  for(let n=1;n<=b.total;n++){const x=map.get(n);
+    grid+=`<button data-n="${n}" class="${x?x.s:sel.has(n)?'sel':''}" ${x||closed?'disabled':''} title="${x?esc(x.p):''}">${n}</button>`}
+  app.innerHTML=`<div class="top"><h1>🎉 DEVA ONLINE UQUB</h1><button id="lang">${lang==='om'?'አማርኛ':'Oromoo'}</button></div>
+  <img src="hero.jpg" alt="iPhone 13 Pro Max" style="width:100%;border-radius:14px;margin-top:12px;display:block">
+  <img id="slide" src="${SL[si]}" alt="iPhone 13 Pro Max" style="width:100%;aspect-ratio:1;border-radius:14px;margin-top:12px;display:block">
+  <div class="card">🥇 ${t.p1}<br>🥈 ${t.p2}<br>🥉 ${t.p3}<br>🎟️ ${t.price}: <b>${b.price} ETB</b><br>⏳ ${t.left}: <b>${days}</b><br><small>${t.rule}</small></div>
+  <div class="card">${t.sold}: ${sold} / ${b.total}<div class="bar"><i style="width:${100*sold/b.total}%"></i></div></div>
+  ${b.winners.length?`<div class="card">🏆 ${t.win}<br>${b.winners.map(w=>`${w.place}. #${w.n} ${esc(w.p)}`).join('<br>')}</div>`:''}
+  ${closed?`<div class="card">${t.CLOSED}</div>`:`
+  <div class="card">💳 ${t.pay}<br>Telebirr: <b>0944733196</b><br>CBE: <b>1000506523501</b><br>${t.owner}</div>
+  <div class="card">${sel.size?`#${[...sel].join(', #')}<br>`:''}${t.total}: <b>${sel.size*b.price} ETB</b>
+   <input id="name" placeholder="${t.name}" value="${esc(form.name)}">
+   <input id="phone" inputmode="numeric" placeholder="${t.phone}" value="${esc(form.phone)}">
+   <select id="method">${['Telebirr','CBE Birr','Bank'].map(m=>`<option ${m===form.method?'selected':''}>${m}</option>`).join('')}</select>
+   <input id="tx" placeholder="${t.tx}" value="${esc(form.tx)}">
+   <button class="main" id="send">${t.send}</button></div>`}
+  <h3>${t.pick}</h3><small>${t.legend}</small><div class="grid">${grid}</div>`;
+}
+app.addEventListener('input',e=>{if(e.target.id in form)form[e.target.id]=e.target.value});
+app.addEventListener('click',async e=>{
+  const el=e.target,t=T[lang];
+  if(el.id==='lang'){lang=lang==='om'?'am':'om';render()}
+  else if(el.dataset.n){const n=+el.dataset.n;
+    if(sel.has(n))sel.delete(n);else if(sel.size<5)sel.add(n);else return alert(t.LIMIT);render()}
+  else if(el.id==='send'){
+    if(!sel.size)return alert(t.pick);
+    el.disabled=true;
+    const {error}=await sb.rpc('reserve',{p_numbers:[...sel],p_name:form.name,p_phone:form.phone.trim(),p_method:form.method,p_tx:form.tx});
+    if(error)alert(t[error.message]||t.ERR);else{alert(t.ok);sel.clear();form.tx=''}
+    load();
+  }
+});
+
+/* ADMIN: .../index.html#admin */
+async function admin(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){
+    app.innerHTML='<div class="card">Admin<input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password"><button class="main" id="login">Seeni / ግባ</button></div>';
+    document.getElementById('login').onclick=async()=>{
+      const {error}=await sb.auth.signInWithPassword({email:document.getElementById('em').value,password:document.getElementById('pw').value});
+      error?alert(error.message):admin()};
+    return;
+  }
+  const {data,error}=await sb.rpc('admin_list');
+  if(error){app.textContent=error.message;return}
+  const wait=data.filter(x=>x.status==='pending'),sold=data.length-wait.length;
+  app.innerHTML=`<h1>Admin</h1><div class="card">✅ ${sold} (${sold*300} ETB) · ⏳ ${wait.length}<button class="main" id="draw">Carraa baasi / ዕጣ አውጣ</button></div>`+
+  wait.map(x=>`<div class="card"><b>#${x.number}</b> ${esc(x.name)}<br>${esc(x.phone)}<br>${esc(x.method)} ${esc(x.tx_ref)}<br>
+  <button data-ok="${x.number}">✅ Mirkaneessi</button> <button data-no="${x.number}">❌ Haqi</button></div>`).join('');
+  app.onclick=async e=>{
+    const d=e.target.dataset;let r;
+    if(d.ok)r=await sb.rpc('admin_set',{p_number:+d.ok,p_approve:true});
+    else if(d.no){if(!confirm('#'+d.no+' haquu?'))return;r=await sb.rpc('admin_set',{p_number:+d.no,p_approve:false})}
+    else if(e.target.id==='draw'){if(!confirm('Carraa baasuu? Deebiin hin jiru.'))return;r=await sb.rpc('admin_draw');if(!r.error)alert('Ba\'eera! Fuula uummataa ilaali.')}
+    else return;
+    if(r.error)alert(r.error.message);admin();
+  };
+}
+location.hash==='#admin'?admin():load();
+</script></body></html>
