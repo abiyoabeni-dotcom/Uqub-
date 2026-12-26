@@ -5,16 +5,45 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0f172a;color:#f1f5f9;padding:14px 14px 90px}
-h1{font-size:20px;margin:0}h3{margin:18px 0 8px}
-.card{background:#1e293b;border-radius:14px;padding:14px;margin-top:12px;line-height:1.7}
-.top{display:flex;justify-content:space-between;align-items:center}
-button{border:0;border-radius:10px;padding:10px 14px;font-size:15px;background:#334155;color:#fff}
-.main{background:#16a34a;font-weight:700;width:100%;margin-top:10px}
-.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.grid button{padding:10px 0}
-.grid .sold{background:#7f1d1d;opacity:.6}.grid .pending{background:#a16207}.grid .sel{background:#16a34a}
-input,select{width:100%;padding:11px;margin-top:8px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:16px}
-.bar{height:10px;background:#334155;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:#22c55e}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--navy:#08172e;--panel:#102443;--panel-light:#173052;--gold:#e4bd70;--gold-light:#f5dda0;--text:#f7f5ef;--muted:#b7c3d5}
+body{margin:0;min-height:100vh;padding:18px 18px 90px;background:radial-gradient(ellipse at 50% -18%,#203d66 0,transparent 52%),var(--navy);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#app{width:min(100%,860px);margin:0 auto}
+h1{font-size:clamp(18px,4vw,25px);margin:0;letter-spacing:.045em}
+h3{margin:24px 0 10px;color:var(--gold-light);font-size:16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:2px 0 8px}
+.top h1{color:var(--gold-light)}
+button{border:1px solid #ffffff20;border-radius:12px;padding:11px 15px;font-size:15px;background:#1a3353;color:var(--text);cursor:pointer;transition:transform .2s ease,border-color .2s ease,background .2s ease}
+button:hover:not(:disabled){transform:translateY(-1px);border-color:#e4bd7080}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button:disabled{cursor:not-allowed}
+.campaign{position:relative;overflow:hidden;border:1px solid #e4bd7040;border-radius:22px;background:#102443;box-shadow:0 18px 55px #0005}
+.hero{height:clamp(300px,62vw,520px);margin-top:12px;animation:rise-in .65s ease both}
+.hero img,.promo-slide img{display:block;width:100%;height:100%;object-fit:cover}
+.hero img{object-position:center 45%}
+.hero-shade{position:absolute;inset:30% 0 0;background:linear-gradient(0deg,#07152af2 0%,#07152a99 42%,transparent 100%);pointer-events:none}
+.hero-caption{position:absolute;right:clamp(18px,5vw,42px);bottom:clamp(20px,5vw,42px);left:clamp(18px,5vw,42px)}
+.eyebrow{display:inline-block;margin-bottom:8px;color:var(--gold-light);font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
+.hero-caption h2{margin:0;color:#fff;font-size:clamp(25px,6vw,46px);line-height:1.08;letter-spacing:-.035em;text-shadow:0 2px 20px #0008}
+.hero-caption p{margin:9px 0 0;color:#f4ead4;font-size:14px}
+.promo-slide{position:relative;aspect-ratio:16/8.2;margin-top:14px;min-height:210px}
+.promo-slide img{opacity:1;transition:opacity .45s ease,transform 1.1s cubic-bezier(.2,.7,.2,1);transform:scale(1.015)}
+.promo-slide img.is-changing{opacity:.12;transform:scale(1.04)}
+.promo-slide:after{position:absolute;inset:35% 0 0;content:"";background:linear-gradient(0deg,#07152ae8,transparent);pointer-events:none}
+.slide-caption{position:absolute;z-index:1;right:20px;bottom:18px;left:20px;color:white;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.card{margin-top:14px;padding:17px 18px;border:1px solid #ffffff12;border-radius:16px;background:linear-gradient(145deg,#153052,#0e203c);box-shadow:0 9px 28px #0002;line-height:1.8}
+.card b{color:var(--gold-light)}
+.main{width:100%;margin-top:10px;border:0;background:linear-gradient(110deg,#c59b4e,#efd38b);color:#15233a;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.grid button{padding:10px 0}
+.grid .sold{background:#773b49;opacity:.72}.grid .pending{background:#876a36}.grid .sel{background:#c59b4e;color:#15233a}
+input,select{width:100%;margin-top:8px;padding:12px;border:1px solid #425675;border-radius:11px;background:#091a32;color:#fff;font-size:16px}
+.bar{height:10px;overflow:hidden;border-radius:9px;background:#293f5d}.bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#bd9144,var(--gold-light));transition:width .5s ease}
+small{color:var(--muted)}
+@keyframes rise-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:700px){body{padding-top:26px}.hero{margin-top:18px}.promo-slide{margin-top:18px}.card{padding:20px 22px}}
+@media(max-width:420px){body{padding:12px 12px 80px}.hero{height:330px}.promo-slide{aspect-ratio:1.35;min-height:180px}.grid{gap:5px}.grid button{padding:9px 0;font-size:14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style></head><body><div id="app">...</div>
 <script>
 const SUPABASE_URL='https://hbsgfxrpittlvmiimgqd.supabase.co';
@@ -32,8 +61,8 @@ pick:'ቁጥር ይምረጡ (እስከ 5)',legend:'🟥 የተሸጠ · 🟨 �
 total:'ጠቅላላ',name:'ሙሉ ስም',phone:'ስልክ (09... / 07...)',tx:'የግብይት (transaction) ቁጥር',send:'ይመዝገቡ',
 ok:'ተመዝግቧል! አስተዳዳሪው ክፍያውን ካረጋገጠ በኋላ ይጸድቃል።',win:'አሸናፊዎች',
 TAKEN:'ይህ ቁጥር ተይዟል።',LIMIT:'ከ5 በላይ ቁጥር መምረጥ አይቻልም።',INVALID:'መረጃዎን ያስተካክሉ።',CLOSED:'ምዝገባ ተዘግቷል።',ERR:'ችግር ተፈጥሯል። እንደገና ይሞክሩ።'}};
-const SL=['slide1.jpg','slide2.jpg','slide3.jpg'];let si=0;
-setInterval(()=>{si=(si+1)%SL.length;const s=document.getElementById('slide');if(s)s.src=SL[si]},3000);
+const SL=['Slide1.jpg','Slide 2.jpg','Slide 3.jpg'];let si=0;
+setInterval(()=>{si=(si+1)%SL.length;const s=document.getElementById('slide');if(s){s.classList.add('is-changing');setTimeout(()=>{s.onload=s.onerror=()=>s.classList.remove('is-changing');s.src=SL[si]},260)}},4000);
 let lang='om',board,sel=new Set(),form={name:'',phone:'',method:'Telebirr',tx:''};
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY),app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -52,8 +81,15 @@ function render(){
   for(let n=1;n<=b.total;n++){const x=map.get(n);
     grid+=`<button data-n="${n}" class="${x?x.s:sel.has(n)?'sel':''}" ${x||closed?'disabled':''} title="${x?esc(x.p):''}">${n}</button>`}
   app.innerHTML=`<div class="top"><h1>🎉 DEVA ONLINE UQUB</h1><button id="lang">${lang==='om'?'አማርኛ':'Oromoo'}</button></div>
-  <img src="hero.jpg" alt="iPhone 13 Pro Max" style="width:100%;border-radius:14px;margin-top:12px;display:block">
-  <img id="slide" src="${SL[si]}" alt="iPhone 13 Pro Max" style="width:100%;aspect-ratio:1;border-radius:14px;margin-top:12px;display:block">
+  <section class="campaign hero" aria-label="Deva Online Uqub campaign">
+    <img src="Hero.jpg" alt="iPhone 13 Pro Max campaign prize">
+    <div class="hero-shade"></div>
+    <div class="hero-caption"><span class="eyebrow">Deva Online Uqub</span><h2>One chance.<br>Extraordinary prizes.</h2><p>${t.p1} · ${t.p2} · ${t.p3}</p></div>
+  </section>
+  <section class="campaign promo-slide" aria-label="Promotional campaign images">
+    <img id="slide" src="${SL[si]}" alt="Deva Online Uqub promotional prize">
+    <div class="slide-caption">Premium prizes · Deva Online Uqub</div>
+  </section>
   <div class="card">🥇 ${t.p1}<br>🥈 ${t.p2}<br>🥉 ${t.p3}<br>🎟️ ${t.price}: <b>${b.price} ETB</b><br>⏳ ${t.left}: <b>${days}</b><br><small>${t.rule}</small></div>
   <div class="card">${t.sold}: ${sold} / ${b.total}<div class="bar"><i style="width:${100*sold/b.total}%"></i></div></div>
   ${b.winners.length?`<div class="card">🏆 ${t.win}<br>${b.winners.map(w=>`${w.place}. #${w.n} ${esc(w.p)}`).join('<br>')}</div>`:''}
